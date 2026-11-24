@@ -2,277 +2,652 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>紫藤萝小镇</title>
-
-    <link rel="icon" href="BK/活动图标素材.png" type="image/png">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沉浸式视频画廊</title>
     <style>
-        /* ===== 全局重置 ===== */
+        /* ========== 全局样式重置 ========== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        body, html {
-            width: 100%;
+        html, body {
             height: 100%;
             overflow: hidden;
-            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
-            background-color: #0b0b1a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
         }
 
-        /* ===== 背景容器 ===== */
-        .parallax-container {
+        /* ========== 顶部导航栏 ========== */
+        .navbar {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            overflow: hidden;
+            right: 0;
+            z-index: 100;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+            transition: background-color 0.3s ease;
         }
 
-        /* ===== 每张背景图 ===== */
-        .parallax-layer {
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e50914;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+            .nav-links a {
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 0.9rem;
+                font-weight: 500;
+                transition: color 0.2s ease;
+            }
+
+                .nav-links a:hover {
+                    color: #e50914;
+                }
+
+        /* ========== 视频滚动容器 ========== */
+        .video-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+            /* 隐藏滚动条但保留滚动功能 */
+            .video-container::-webkit-scrollbar {
+                display: none;
+            }
+
+        .video-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* ========== 单个视频卡片 ========== */
+        .video-section {
+            height: 100vh;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000000;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* 默认显示暂停状态的播放按钮，点击后才播放 */
+            cursor: pointer;
+        }
+
+        /* 视频渐变遮罩，提升文字可读性 */
+        .video-overlay {
             position: absolute;
             top: 0;
             left: 0;
-            width: 110%;
-            height: 110%;
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            will-change: transform;
-            transition: none;
-        }
-
-        .layer-bg {
-            background-image: url('BK/黄泉路背景素材.jpg?v=20260715');
-            z-index: 1;
-        }
-
-        .layer-mid {
-            background-image: url('BK/黄泉路背景素材.jpg');
-            z-index: 2;
-            opacity: .9;
-        }
-
-        .layer-fore {
-            background-image: url('BK/血液屏幕素材.png');
-            z-index: 3;
-            opacity: 0.8;
-        }
-
-        .overlay-mask {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 4;
-            background: radial-gradient(ellipse at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
+            right: 0;
+            bottom: 0;
+            background: linear-gradient( to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 40%, transparent 70% );
             pointer-events: none;
         }
 
-        /* ===== 内容层 ===== */
-        .content {
+        /* ========== 视频信息区域 ========== */
+        .video-info {
+            position: absolute;
+            bottom: 4rem;
+            left: 2rem;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        .video-title {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .video-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #b3b3b3;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.8);
+        }
+
+        /* ========== 右侧控制栏 ========== */
+        .video-controls {
+            position: absolute;
+            right: 2rem;
+            bottom: 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 10;
+        }
+
+        .control-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.1);
+            border: none;
+            color: #ffffff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+            .control-btn:hover {
+                background-color: #e50914;
+                transform: scale(1.1);
+            }
+
+        .control-label {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 0.3rem;
+            color: #b3b3b3;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ========== 播放/暂停大按钮（默认显示，点击播放后短暂显示暂停图标然后消失） ========== */
+        .play-pause-overlay {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            z-index: 10;
-            text-align: center;
-            width: 90%;
-            max-width: 500px;
-            pointer-events: none;
-        }
-
-        .game-title {
-            font-size: clamp(2.4rem, 10vw, 4.2rem);
-            font-weight: 800;
-            letter-spacing: 4px;
-            /*background: linear-gradient(135deg, #f0e6ff, #a0d0ff);*/
-            background: linear-gradient(135deg, #a29bfe, #fd79a8);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            /*text-shadow: 0 0 30px rgba(0, 200, 255, 0.4); /* ← 外发光颜色 */ */ margin-bottom: 0.2em;
-            pointer-events: none;
-        }
-
-        .game-sub {
-            font-size: clamp(0.9rem, 3vw, 1.2rem);
-            color: rgba(255, 255, 255, 0.7);
-            letter-spacing: 6px;
-            margin-bottom: 2rem;
-            font-weight: 300;
-            text-shadow: 0 0 20px rgba(0,0,0,0.7);
-            pointer-events: none;
-        }
-
-        .download-btn {
-            display: inline-block;
-            pointer-events: auto;
-            padding: 18px 58px;
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: #fff;
-            /*/background: linear-gradient(145deg, #6a4cff, #3a7bd5);*/
-            background: linear-gradient(145deg, #222222, #000000);
-            border: none;
-            border-radius: 60px;
-            box-shadow: 0 10px 40px rgba(60, 80, 255, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.1) inset;
-            letter-spacing: 2px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: rgba(229, 9, 20, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.3s ease;
-            text-decoration: none;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            z-index: 15;
         }
 
-            .download-btn:hover {
-                transform: scale(1.05);
-                box-shadow: 0 16px 50px rgba(60, 80, 255, 0.7), 0 0 0 3px rgba(255, 255, 255, 0.3) inset;
+            .play-pause-overlay.playing {
+                opacity: 0;
+                pointer-events: none;
             }
 
-            .download-btn:active {
-                transform: scale(0.95);
+        /* ========== 底部进度指示器 ========== */
+        .progress-indicator {
+            position: fixed;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 50;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .progress-dot.active {
+                background-color: #e50914;
+                height: 24px;
+                border-radius: 4px;
             }
 
-        .footer-tip {
+        /* ========== 视频进度条 ========== */
+        .video-progress {
             position: absolute;
-            bottom: 28px;
+            bottom: 0;
             left: 0;
-            width: 100%;
-            text-align: center;
+            right: 0;
+            height: 4px;
+            background-color: rgba(255,255,255,0.2);
             z-index: 10;
-            color: rgba(255, 255, 255, 0.25);
-            font-size: 0.8rem;
-            letter-spacing: 2px;
-            font-weight: 300;
-            pointer-events: none;
         }
 
-        @media (max-width: 600px) {
-            .download-btn {
-                padding: 16px 40px;
-                font-size: 1.4rem;
-                border-radius: 50px;
-                width: 80%;
-                max-width: 280px;
+        .progress-bar {
+            height: 100%;
+            background-color: #e50914;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* ========== 响应式适配 ========== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .video-info {
+                left: 1rem;
+                right: 1rem;
+                bottom: 6rem;
+                max-width: 100%;
+            }
+
+            .video-controls {
+                right: 1rem;
+                bottom: 6rem;
+                gap: 1rem;
+            }
+
+            .control-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .progress-indicator {
+                right: 0.5rem;
             }
         }
+
+        /* ========== 加载动画 ========== */
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: #e50914;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 5;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* ========== 使用提示浮层 ========== */
+        .hint-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0,0,0,0.85);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            z-index: 200;
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            max-width: 90%;
+        }
+
+            .hint-overlay h3 {
+                margin-bottom: 1rem;
+                color: #e50914;
+            }
+
+            .hint-overlay p {
+                color: #b3b3b3;
+                margin-bottom: 1.5rem;
+                line-height: 1.6;
+            }
+
+            .hint-overlay button {
+                padding: 0.8rem 2rem;
+                background-color: #e50914;
+                border: none;
+                border-radius: 6px;
+                color: white;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+                .hint-overlay button:hover {
+                    background-color: #f40612;
+                }
     </style>
 </head>
 <body>
-
-    <script>
-        // ===== 自动检测版本更新，强制刷新缓存 =====
-        (function () {
-            // 当前网站版本号（每次更新时改这个数字）
-            const VERSION = '20260714_03';
-
-            // 从 localStorage 获取之前保存的版本号
-            const oldVersion = localStorage.getItem('site_version');
-
-            if (oldVersion !== VERSION) {
-                // 版本不同，说明网站更新了，强制刷新
-                console.log('检测到网站更新，正在刷新...');
-                localStorage.setItem('site_version', VERSION);
-
-                // 强制刷新（从服务器重新加载）
-                window.location.reload(true); // true 表示强制从服务器加载
-            } else {
-                console.log('网站已是最新版本');
-            }
-        })();
-    </script>
-
-    <!-- ===== 视差背景层 ===== -->
-    <div class="parallax-container" id="parallaxContainer">
-        <div class="parallax-layer layer-bg" data-depth="0.02"></div>
-        <div class="parallax-layer layer-mid" data-depth="0.26"></div>
-        <div class="parallax-layer layer-fore" data-depth=".05"></div>
-        <div class="overlay-mask"></div>
+    <!-- ========== 使用提示浮层（首次打开显示） ========== -->
+    <div class="hint-overlay" id="hintOverlay">
+        <h3>📹 视频画廊使用说明</h3>
+        <p>
+            上下滑动或滚动鼠标滚轮切换视频<br>
+            点击视频中央的播放按钮开始播放<br>
+            点击播放中的视频可以暂停<br>
+            请先将视频文件放入 videos 文件夹，并在代码中的 VIDEO_CONFIG 配置您的视频
+        </p>
+        <button onclick="closeHint()">开始浏览</button>
     </div>
 
-    <!-- ===== 内容 ===== -->
-    <div class="content">
-        <div class="game-title">紫 藤 萝 小 镇</div>
-        <div class="game-sub">
-            版本；1.2.6
+    <!-- ========== 顶部导航栏 ========== -->
+    <nav class="navbar">
+        <div class="logo">VIDEO GALLERY</div>
+        <div class="nav-links">
+            <a href="#home">首页</a>
+            <a href="#about">关于</a>
         </div>
-        <button class="download-btn" id="downloadBtn">下载</button>
+    </nav>
+
+    <!-- ========== 视频滚动容器 ========== -->
+    <div class="video-container" id="videoContainer">
+        <!-- 视频将通过JavaScript动态生成 -->
     </div>
 
-    <div class="footer-tip">✦ 治愈社交 紫藤萝小镇 ✦</div>
+    <!-- ========== 右侧进度指示器 ========== -->
+    <div class="progress-indicator" id="progressIndicator">
+        <!-- 进度点将通过JavaScript动态生成 -->
+    </div>
 
     <script>
-        (function () {
-            const layers = document.querySelectorAll('.parallax-layer');
-            let mouseX = 0, mouseY = 0;
-            let currentX = 0, currentY = 0;
+        // ==============================================
+        // 👇👇👇  在这里配置您的视频！  👇👇👇
+        // ==============================================
+        // 请将视频文件放入与本html同目录的 videos 文件夹中
+        // 然后在下方数组中添加您的视频信息：
+        // src: 视频文件路径（格式：./videos/您的文件名.mp4）
+        // title: 视频标题
+        // description: 视频描述
+        const VIDEO_CONFIG = [
+            {
+                src: './videos/问月长安.mp4',
+                title: '第一个视频',
+                description: '这是第一个示例视频，您可以修改这个配置数组来替换成自己的视频文件。'
+            },
+            {
+                src: './videos/河西沙漠.mp4',
+                title: '第二个视频',
+                description: '每个视频占满整个屏幕，上下滑动即可切换，点击视频中央按钮才会开始播放。'
+            },
+            {
+                src: './videos/video3.mp4',
+                title: '第三个视频',
+                description: '在videos文件夹放入您的视频，修改上方的VIDEO_CONFIG数组即可使用。'
+            },
+            {
+                src: './videos/video4.mp4',
+                title: '第四个视频',
+                description: '支持mp4等主流视频格式，建议使用H.264编码的mp4文件获得最佳兼容性。'
+            },
+            {
+                src: './videos/video5.mp4',
+                title: '第五个视频',
+                description: '切换视频时会自动暂停，需要再次点击才会播放新的视频。'
+            }
+        ];
+        // ==============================================
+        // 👆👆👆  视频配置区域结束  👆👆👆
+        // ==============================================
 
-            document.addEventListener('mousemove', (e) => {
-                const x = (e.clientX / window.innerWidth) * 2 - 1;
-                const y = (e.clientY / window.innerHeight) * 2 - 1;
-                mouseX = x;
-                mouseY = y;
+        // 获取DOM元素
+        const videoContainer = document.getElementById('videoContainer');
+        const progressIndicator = document.getElementById('progressIndicator');
+        let currentVideoIndex = 0;
+        let videoElements = [];
+
+        // 初始化页面
+        function init() {
+            // 生成视频区块
+            VIDEO_CONFIG.forEach((video, index) => {
+                // 创建视频section
+                const videoSection = document.createElement('div');
+                videoSection.className = 'video-section';
+                videoSection.dataset.index = index;
+
+                videoSection.innerHTML = `
+                        <div class="video-wrapper">
+                            <!-- 加载动画 -->
+                            <div class="loading" id="loading-${index}"></div>
+
+                            <!-- 视频元素 -->
+                            <video
+                                id="video-${index}"
+                                loop
+                                muted
+                                playsinline
+                                preload="metadata"
+                            >
+                                <source src="${video.src}" type="video/mp4">
+                                您的浏览器不支持视频播放
+                            </video>
+
+                            <!-- 播放/暂停大按钮：默认显示播放图标，点击播放后隐藏 -->
+                            <div class="play-pause-overlay" id="playOverlay-${index}" onclick="togglePlayPause(${index})">▶</div>
+
+                            <!-- 渐变遮罩 -->
+                            <div class="video-overlay"></div>
+
+                            <!-- 视频进度条 -->
+                            <div class="video-progress">
+                                <div class="progress-bar" id="progressBar-${index}"></div>
+                            </div>
+
+                            <!-- 视频信息 -->
+                            <div class="video-info">
+                                <h2 class="video-title">${video.title}</h2>
+                                <p class="video-description">${video.description}</p>
+                            </div>
+
+                            <!-- 右侧控制栏：只保留全屏按钮 -->
+                            <div class="video-controls">
+                                <div class="control-item">
+                                    <button class="control-btn" onclick="toggleFullscreen(${index})">⛶</button>
+                                    <span class="control-label">全屏</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                videoContainer.appendChild(videoSection);
+
+                // 创建进度点
+                const dot = document.createElement('div');
+                dot.className = `progress-dot ${index === 0 ? 'active' : ''}`;
+                dot.dataset.index = index;
+                dot.addEventListener('click', () => scrollToVideo(index));
+                progressIndicator.appendChild(dot);
             });
 
-            document.addEventListener('touchmove', (e) => {
-                if (e.touches.length > 0) {
-                    const touch = e.touches[0];
-                    const x = (touch.clientX / window.innerWidth) * 2 - 1;
-                    const y = (touch.clientY / window.innerHeight) * 2 - 1;
-                    mouseX = x;
-                    mouseY = y;
-                }
-            }, { passive: true });
+            // 获取所有视频元素
+            videoElements = VIDEO_CONFIG.map((_, index) => document.getElementById(`video-${index}`));
 
-            function updateParallax() {
-                currentX += (mouseX - currentX) * 0.08;
-                currentY += (mouseY - currentY) * 0.08;
-
-                layers.forEach((layer) => {
-                    const depth = parseFloat(layer.dataset.depth) || 0.05;
-                    const offsetX = currentX * depth * 30;
-                    const offsetY = currentY * depth * 30;
-                    layer.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+            // 绑定视频事件
+            videoElements.forEach((video, index) => {
+                // 视频加载完成后隐藏加载动画
+                video.addEventListener('canplay', () => {
+                    document.getElementById(`loading-${index}`).style.display = 'none';
                 });
 
-                requestAnimationFrame(updateParallax);
-            }
+                // 更新进度条
+                video.addEventListener('timeupdate', () => {
+                    const progressBar = document.getElementById(`progressBar-${index}`);
+                    const progress = (video.currentTime / video.duration) * 100;
+                    progressBar.style.width = `${progress}%`;
+                });
 
-            updateParallax();
-        })();
+                // 点击视频区域也可以播放/暂停（除了点击大按钮本身）
+                video.addEventListener('click', (e) => {
+                    // 避免和大按钮的点击事件重复触发
+                    if (e.target === video) {
+                        togglePlayPause(index);
+                    }
+                });
 
-        // ===== ✅ 修正后的下载按钮事件 =====
-        // 注意：这里的 ID 是 downloadBtn，不是 myButton
-        const downloadBtn = document.getElementById('downloadBtn');
+                // 视频开始播放时：隐藏播放按钮
+                video.addEventListener('play', () => {
+                    const overlay = document.getElementById(`playOverlay-${index}`);
+                    overlay.textContent = '⏸';
+                    // 短暂显示暂停图标后隐藏
+                    setTimeout(() => {
+                        overlay.classList.add('playing');
+                    }, 300);
+                });
 
-        // 添加调试：检查按钮是否找到
-        console.log('按钮元素:', downloadBtn);
-
-        if (downloadBtn) {
-            downloadBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                console.log('按钮被点击了！'); // 调试用
-
-                const link = document.createElement('a');
-                link.href = 'u/K.7z';
-                link.download = 'K.7z';
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                // 视频暂停时：显示播放按钮
+                video.addEventListener('pause', () => {
+                    const overlay = document.getElementById(`playOverlay-${index}`);
+                    overlay.classList.remove('playing');
+                    overlay.textContent = '▶';
+                });
             });
-        } else {
-            console.error('找不到按钮！请检查 ID 是否为 downloadBtn');
-        }
-    </script>
 
+            // 监听滚动切换视频时自动暂停其他视频
+            videoContainer.addEventListener('scroll', handleVideoSwitch);
+
+            // 监听滚动更新进度指示器
+            videoContainer.addEventListener('scroll', updateProgressIndicator);
+        }
+
+        // 切换视频时处理：暂停所有视频，只保留当前在视口的视频暂停状态等待用户点击
+        function handleVideoSwitch() {
+            const scrollTop = videoContainer.scrollTop;
+            const sectionHeight = window.innerHeight;
+            const newIndex = Math.round(scrollTop / sectionHeight);
+
+            if (newIndex !== currentVideoIndex && newIndex >= 0 && newIndex < videoElements.length) {
+                // 暂停之前的视频并重置到开头
+                videoElements.forEach((v, i) => {
+                    if (i !== newIndex) {
+                        v.pause();
+                        v.currentTime = 0;
+                    }
+                });
+                // 新切换到的视频也保持暂停，等待用户点击播放
+                videoElements[newIndex].pause();
+                currentVideoIndex = newIndex;
+            }
+        }
+
+        // 更新进度指示器
+        function updateProgressIndicator() {
+            const scrollTop = videoContainer.scrollTop;
+            const sectionHeight = window.innerHeight;
+            const newIndex = Math.round(scrollTop / sectionHeight);
+
+            if (newIndex >= 0 && newIndex < videoElements.length) {
+                // 更新进度点激活状态
+                document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === newIndex);
+                });
+            }
+        }
+
+        // 滚动到指定视频
+        function scrollToVideo(index) {
+            const sectionHeight = window.innerHeight;
+            videoContainer.scrollTo({
+                top: index * sectionHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // 切换播放/暂停：只有点击才会触发
+        function togglePlayPause(index) {
+            const video = videoElements[index];
+            const overlay = document.getElementById(`playOverlay-${index}`);
+
+            if (video.paused) {
+                // 暂停状态 -> 播放：先显示加载动画
+                document.getElementById(`loading-${index}`).style.display = 'block';
+                video.play().then(() => {
+                    document.getElementById(`loading-${index}`).style.display = 'none';
+                }).catch(() => {
+                    document.getElementById(`loading-${index}`).style.display = 'none';
+                });
+            } else {
+                // 播放状态 -> 暂停
+                video.pause();
+            }
+        }
+
+        // 切换全屏
+        function toggleFullscreen(index) {
+            const video = videoElements[index];
+            if (video.requestFullscreen) {
+                video.requestFullscreen();
+            } else if (video.webkitRequestFullscreen) {
+                video.webkitRequestFullscreen();
+            } else if (video.msRequestFullscreen) {
+                video.msRequestFullscreen();
+            }
+        }
+
+        // 关闭使用提示
+        function closeHint() {
+            document.getElementById('hintOverlay').style.display = 'none';
+        }
+
+        // 键盘快捷键支持
+        document.addEventListener('keydown', (e) => {
+            switch (e.key) {
+                case 'ArrowDown':
+                    // 下一个视频
+                    e.preventDefault();
+                    if (currentVideoIndex < videoElements.length - 1) {
+                        scrollToVideo(currentVideoIndex + 1);
+                    }
+                    break;
+                case 'ArrowUp':
+                    // 上一个视频
+                    e.preventDefault();
+                    if (currentVideoIndex > 0) {
+                        scrollToVideo(currentVideoIndex - 1);
+                    }
+                    break;
+                case ' ':
+                    // 空格键播放/暂停
+                    e.preventDefault();
+                    togglePlayPause(currentVideoIndex);
+                    break;
+            }
+        });
+
+        // 页面加载完成后初始化：所有视频默认暂停，不自动播放
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
 </html>
