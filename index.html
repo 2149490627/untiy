@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>沉浸式视频画廊</title>
+    <title>视频展示</title>
     <style>
         /* ========== 全局样式重置 ========== */
         * {
@@ -357,9 +357,9 @@
         <h3>📹 视频画廊使用说明</h3>
         <p>
             上下滑动或滚动鼠标滚轮切换视频<br>
-            点击视频中央的播放按钮开始播放<br>
-            点击播放中的视频可以暂停<br>
-            请先将视频文件放入 videos 文件夹，并在代码中的 VIDEO_CONFIG 配置您的视频
+            点击视频中央的播放按钮开始播放（有声音，若发现没声音可全屏后开声音！！！！）<br>
+            点击播放中的视频可以暂停，右侧按钮可切换静音/全屏<br>
+            点全屏后有更多功能！！！！！！！！！！！！！
         </p>
         <button onclick="closeHint()">开始浏览</button>
     </div>
@@ -411,18 +411,70 @@
             {
                 src: './videos/瓜跳舞.mp4',
                 title: '',
-                description: '帅'
+                description: '帅帅帅'
             },
             {
-                src: './videos/瓜跳舞.mp4',
+                src: './videos/1.mp4',
                 title: '',
                 description: '大佬们的作品1'
             },
             {
-                src: './videos/瓜跳舞.mp4',
+                src: './videos/2.mp4',
                 title: '',
                 description: '大佬们的作品2'
-            }
+            },
+            {
+                src: './videos/3.mp4',
+                title: '',
+                description: '大佬们的作品3'
+            },
+            {
+                src: './videos/4.mp4',
+                title: '',
+                description: '大佬们的作品4'
+            },
+            {
+                src: './videos/5.mp4',
+                title: '',
+                description: '大佬们的作品5'
+
+            },
+            {
+                src: './videos/6.mp4',
+                title: '',
+                description: '大佬们的作品6'
+
+            },
+            {
+                src: './videos/7.mp4',
+                title: '',
+                description: '大佬们的作品7'
+
+            },
+            {
+                src: './videos/8.mp4',
+                title: '',
+                description: '大佬们的作品8'
+
+            },
+            {
+                src: './videos/9.mp4',
+                title: '',
+                description: '大佬们的作品9'
+
+            },
+            {
+                src: './videos/10.mp4',
+                title: '',
+                description: '大佬们的作品10'
+
+            },
+            {
+                src: './videos/11.mp4',
+                title: '',
+                description: '大佬们的作品11'
+
+            },
         ];
         // ==============================================
         // 👆👆👆  视频配置区域结束  👆👆👆
@@ -448,11 +500,10 @@
                             <!-- 加载动画 -->
                             <div class="loading" id="loading-${index}"></div>
 
-                            <!-- 视频元素 -->
+                            <!-- 视频元素：默认不静音，点击播放时会有声音 -->
                             <video
                                 id="video-${index}"
                                 loop
-                                muted
                                 playsinline
                                 preload="metadata"
                             >
@@ -477,8 +528,12 @@
                                 <p class="video-description">${video.description}</p>
                             </div>
 
-                            <!-- 右侧控制栏：只保留全屏按钮 -->
+                            <!-- 右侧控制栏：保留全屏按钮和静音切换按钮 -->
                             <div class="video-controls">
+                                <div class="control-item">
+                                    <button class="control-btn" id="muteBtn-${index}" onclick="toggleMute(${index})">🔊</button>
+                                    <span class="control-label">声音</span>
+                                </div>
                                 <div class="control-item">
                                     <button class="control-btn" onclick="toggleFullscreen(${index})">⛶</button>
                                     <span class="control-label">全屏</span>
@@ -594,19 +649,33 @@
         function togglePlayPause(index) {
             const video = videoElements[index];
             const overlay = document.getElementById(`playOverlay-${index}`);
+            const muteBtn = document.getElementById(`muteBtn-${index}`);
 
             if (video.paused) {
-                // 暂停状态 -> 播放：先显示加载动画
+                // 暂停状态 -> 播放：确保取消静音
+                video.muted = false;
+                muteBtn.textContent = '🔊';
+                // 先显示加载动画
                 document.getElementById(`loading-${index}`).style.display = 'block';
                 video.play().then(() => {
                     document.getElementById(`loading-${index}`).style.display = 'none';
-                }).catch(() => {
+                }).catch((err) => {
                     document.getElementById(`loading-${index}`).style.display = 'none';
+                    // 如果浏览器阻止自动播放带声音，提示用户
+                    console.log('播放需要用户交互，已经处理');
                 });
             } else {
                 // 播放状态 -> 暂停
                 video.pause();
             }
+        }
+
+        // 切换静音/有声
+        function toggleMute(index) {
+            const video = videoElements[index];
+            const muteBtn = document.getElementById(`muteBtn-${index}`);
+            video.muted = !video.muted;
+            muteBtn.textContent = video.muted ? '🔇' : '🔊';
         }
 
         // 切换全屏
